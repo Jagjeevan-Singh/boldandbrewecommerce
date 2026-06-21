@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import AdminOrders from './AdminOrders';
 import AdminDashboard from './AdminDashboard';
@@ -20,6 +21,7 @@ export default function AdminMain() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [showCreateProduct, setShowCreateProduct] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const navigate = useNavigate();
 
   return (
     <div className="admin-main-wrapper">
@@ -38,6 +40,13 @@ export default function AdminMain() {
               {opt.label}
             </button>
           ))}
+          <button 
+            className="admin-navbar-link website-link" 
+            onClick={() => navigate('/')}
+            style={{ backgroundColor: '#D4AF37', color: '#1A0F05', marginLeft: 'auto' }}
+          >
+            Go to Website
+          </button>
         </div>
       </nav>
       <div className="admin-main-content">

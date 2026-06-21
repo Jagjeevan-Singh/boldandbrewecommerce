@@ -1,5 +1,5 @@
 .banner-slider {
-  width: 100vw;
+  width: 100%;
   max-width: 100%;
   height: auto; /* allow natural image height */
   position: relative;

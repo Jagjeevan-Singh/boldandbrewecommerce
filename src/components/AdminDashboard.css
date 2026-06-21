@@ -39,7 +39,7 @@ th, td {
 
 @media (max-width: 900px) {
   .admin-dashboard-table-wrapper {
-    width: 100vw;
+    width: 100%;
     margin-left: -5vw;
     padding-left: 5vw;
   }
@@ -58,7 +58,7 @@ th, td {
 
 @media (max-width: 600px) {
   .admin-dashboard-table-wrapper {
-    width: 100vw;
+    width: 100%;
     margin-left: -2vw;
     padding-left: 2vw;
   }

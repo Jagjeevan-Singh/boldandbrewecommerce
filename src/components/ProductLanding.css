@@ -44,7 +44,7 @@
   box-shadow: 0 4px 24px #bcae9e22;
   padding: 2rem 1.5rem 1.5rem 1.5rem;
   width: 100%;
-  max-width: 100vw;
+  max-width: 100%;
   margin-left: 1.2rem;
   margin-right: 1.2rem;
 }
@@ -137,7 +137,7 @@
   .product-info-sections {
     padding: 1.2rem 0.7rem 1rem 0.7rem;
     width: 100%;
-    max-width: 100vw;
+    max-width: 100%;
     margin-left: 0.5rem;
     margin-right: 0.5rem;
     border-radius: 0;
@@ -195,7 +195,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   margin: 140px 1.2rem 2rem 1.2rem; /* add horizontal margin for all devices */
   width: 100%;
-  max-width: 100vw;
+  max-width: 100%;
 }
 @media (max-width: 900px) {
   .product-landing {
@@ -204,7 +204,7 @@
     gap: 1.2rem;
     padding: 1.2rem 1rem 1rem 1rem;
     width: 100%;
-    max-width: 100vw;
+    max-width: 100%;
     margin: 140px 0.5rem 1rem 0.5rem; /* add horizontal margin for mobile */
   }
   .product-main-image {
@@ -308,7 +308,7 @@
     justify-content: flex-start;
     align-items: center;
     gap: 1.1rem;
-    max-width: 100vw;
+    max-width: 100%;
     max-height: 90px;
     overflow-x: auto;
     overflow-y: hidden;
@@ -363,7 +363,7 @@
     justify-content: flex-start;
     gap: 0.5rem;
     margin-bottom: 1rem;
-    max-width: 100vw;
+    max-width: 100%;
     max-height: 80px;
     overflow-x: auto;
     overflow-y: hidden;
@@ -377,7 +377,7 @@
     gap: 1.2rem;
     padding: 1.2rem 0.5rem 1rem 0.5rem;
     width: 100%;
-    max-width: 100vw;
+    max-width: 100%;
     margin: 1rem 0;
   }
   .product-main-image {
@@ -415,7 +415,7 @@
     gap: 1.2rem;
     padding: 1.2rem 0.5rem 1rem 0.5rem;
     width: 100%;
-    max-width: 100vw;
+    max-width: 100%;
     margin: 1rem 0;
   }
   .product-images {
@@ -705,7 +705,7 @@
     justify-content: flex-start;
     align-items: center;
     gap: 0.7rem;
-    max-width: 100vw;
+    max-width: 100%;
     max-height: 80px;
     overflow-x: auto;
     overflow-y: hidden;
@@ -831,7 +831,7 @@
     justify-content: flex-start; /* Fixes left-side cutoff in scrollable flex containers */
     align-items: center;
     gap: 1.1rem;
-    max-width: 100vw;
+    max-width: 100%;
     max-height: 100px;
     overflow-x: auto;
     overflow-y: hidden;

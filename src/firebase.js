@@ -1,8 +1,8 @@
-
 // src/firebase.js
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, connectAuthEmulator } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
+import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 
 const firebaseConfig = {
 	apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -24,16 +24,18 @@ if (useEmulator) {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const functions = getFunctions(app, 'us-central1'); // Default region us-central1
 
 if (useEmulator) {
 	try {
 		connectFirestoreEmulator(db, 'localhost', 8080);
 		connectAuthEmulator(auth, 'http://localhost:9099');
-		console.log('Connected to Firebase emulators: firestore @8080, auth @9099');
+		connectFunctionsEmulator(functions, 'localhost', 5001);
+		console.log('Connected to Firebase emulators: firestore @8080, auth @9099, functions @5001');
 	} catch (e) {
 		console.warn('Failed to connect to emulators:', e.message || e);
 	}
 }
 const googleProvider = new GoogleAuthProvider();
 
-export { auth, db, googleProvider, app };
+export { auth, db, functions, googleProvider, app };
