@@ -1,6 +1,8 @@
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { auth } from '../firebase';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 import './Register.css';
 
 import Header from './Header';
@@ -9,12 +11,37 @@ export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
-    // TODO: Implement registration logic
-    alert("Registration logic goes here");
+    setError("");
+
+    if (!email || !password || !confirmPassword) {
+      setError('Please fill in all fields.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+      navigate('/');
+    } catch (err) {
+      const errorMessage = err.code === 'auth/email-already-in-use'
+        ? 'This email is already in use. Please login or use a different email.'
+        : err.message || 'Unable to create account.';
+      setError(errorMessage);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -47,8 +74,11 @@ export default function Register() {
             className="register-input"
             required
           />
-          <button type="submit" className="register-btn">Register</button>
+          <button type="submit" className="register-btn" disabled={isSubmitting}>
+            {isSubmitting ? 'Registering...' : 'Register'}
+          </button>
         </form>
+        {error && <div className="register-error">{error}</div>}
         <button className="register-back-btn" onClick={() => navigate("/login")}>Back to Login</button>
       </div>
     </div>

@@ -1176,19 +1176,118 @@ function buildOrderConfirmationEmailHTML(data) {
  * Send email via Gmail using Nodemailer
  * Gmail credentials should be stored in Firebase environment variables
  */
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function buildPasswordResetHTML(email, resetUrl) {
+  const safeEmail = escapeHtml(email);
+  const safeUrl = escapeHtml(resetUrl);
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Reset Your Password</title>
+    <style>
+        /* Reset styles to ensure consistency across clients */
+        body, table, td, a { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+        table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+        img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+        table { border-collapse: collapse !important; }
+        body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #f4f6f8; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+
+        /* Mobile responsive adjustments */
+        @media screen and (max-width: 600px) {
+            .email-container { width: 100% !important; padding: 10px !important; }
+            .fluid { max-width: 100% !important; height: auto !important; }
+            .button-wrapper { width: 100% !important; text-align: center !important; }
+            .button { display: block !important; padding: 15px !important; }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f6f8;">
+
+    <!-- Center wrapper -->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed; background-color: #f4f6f8;">
+        <tr>
+            <td align="center" style="padding: 40px 10px;">
+                
+                <!-- Email Box -->
+                <table border="0" cellpadding="0" cellspacing="0" width="600" class="email-container" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden;">
+                    
+                    <!-- Header / Logo Area -->
+                    <tr>
+                        <td align="center" style="padding: 40px 20px 20px 20px; background-color: #ffffff;">
+                            <img src="https://ik.imagekit.io/3xnjrgh8n/5uO9QxtwQIG4LvLM5Kpt3w%20(1)%20(1)%20(1).jpg?updatedAt=1765119379797" alt="Brand Logo" width="160" style="display: block; width: 160px; max-width: 100%; min-height: 40px; border: 0;">
+                        </td>
+                    </tr>
+                    
+                    <!-- Content Body -->
+                    <tr>
+                        <td style="padding: 20px 40px 40px 40px; color: #333333; font-size: 16px; line-height: 1.6;">
+                            <h2 style="margin-top: 0; color: #111111; font-size: 24px; font-weight: 700; text-align: center;">Password Reset Request</h2>
+                            
+                            <p style="margin-top: 20px;">Hello,</p>
+                            <p>We received a request to reset the password for your account associated with <strong style="color: #0052cc;">${safeEmail}</strong>. If you made this request, please click the button below to secure your account and set a new password:</p>
+                            
+                            <!-- Action Button -->
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-top: 30px; margin-bottom: 30px;">
+                                <tr>
+                                    <td align="center">
+                                        <table border="0" cellpadding="0" cellspacing="0" class="button-wrapper">
+                                            <tr>
+                                                <td align="center" style="background-color: #0052cc; border-radius: 4px;">
+                                                    <a href="${safeUrl}" target="_blank" class="button" style="display: inline-block; padding: 14px 30px; font-size: 16px; font-weight: bold; color: #ffffff; text-decoration: none; border-radius: 4px; background-color: #0052cc; border: 1px solid #0052cc;">Reset Password</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                            <p style="font-size: 14px; color: #666666;">This password reset link is valid for the next 60 minutes. If you did not request this change, you can safely ignore this email—your password will remain unchanged.</p>
+                            
+                            <hr style="border: 0; border-top: 1px solid #eef2f5; margin: 30px 0;">
+                            
+                            <!-- Fallback Link -->
+                            <p style="font-size: 12px; color: #999999; word-break: break-all;">If you are having trouble clicking the button, copy and paste the URL below into your web browser:<br>
+                            <a href="${safeUrl}" target="_blank" style="color: #0052cc; text-decoration: underline;">${safeUrl}</a></p>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td align="center" style="padding: 30px 40px; background-color: #fafbfc; color: #999999; font-size: 12px; line-height: 1.5; border-top: 1px solid #eef2f5;">
+                            <p style="margin: 0 0 10px 0;">You are receiving this email because a password reset was triggered for your account.</p>
+                            <p style="margin: 0;">&copy; 2026 Bold & Brew Coffee. All rights reserved.</p>
+                        </td>
+                    </tr>
+                    
+                </table>
+                <!-- /Email Box -->
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>`;
+}
+
 async function sendEmailViaGmail(toEmail, toName, subject, htmlBody) {
   try {
-    // Get Gmail credentials from Firebase environment variables
-    // You need to set these using: firebase functions:config:set gmail.email="..." gmail.password="..."
-    // Or use a Gmail App Password
     const cfg = functions.config && functions.config().gmail ? functions.config().gmail : null;
 
     if (!cfg || !cfg.email || !cfg.password) {
-      console.warn('⚠️ Gmail credentials not configured in Firebase environment');
-      console.warn('Set them using: firebase functions:config:set gmail.email="..." gmail.password="..."');
-      // For development, you can use a test email service or hardcode
-      // But NEVER hardcode credentials in production!
-      return;
+      throw new Error('Gmail credentials are not configured for sending email. Set gmail.email and gmail.password in Firebase functions config.');
     }
 
     const transporter = nodemailer.createTransport({
@@ -1218,6 +1317,46 @@ async function sendEmailViaGmail(toEmail, toName, subject, htmlBody) {
 
 // REMOVE diagnostic listPickupAddresses (no longer needed)
 // (Leaving existing export commented for clarity; will not be deployed.)
+
+exports.sendPasswordResetEmail = functions.https.onRequest((req, res) => {
+  return cors(req, res, async () => {
+    if (req.method === 'OPTIONS') {
+      return res.status(204).send('');
+    }
+
+    if (req.method !== 'POST') {
+      return res.status(405).json({ error: 'Method Not Allowed' });
+    }
+
+    const email = req.body?.email?.trim();
+    if (!email) {
+      return res.status(400).json({ error: 'Email is required.' });
+    }
+
+    try {
+      const appConfig = functions.config && functions.config().app ? functions.config().app : {};
+      const continueUrl = appConfig.password_reset_continue_url
+        || process.env.PASSWORD_RESET_CONTINUE_URL
+        || 'https://boldandbrew.com/#/login';
+      const actionCodeSettings = {
+        url: continueUrl,
+        handleCodeInApp: false
+      };
+
+      const resetUrl = await admin.auth().generatePasswordResetLink(email, actionCodeSettings);
+      const htmlBody = buildPasswordResetHTML(email, resetUrl);
+      await sendEmailViaGmail(email, email, 'Reset Your Bold & Brew Password', htmlBody);
+
+      return res.status(200).json({ success: true, message: 'Password reset email has been sent.' });
+    } catch (err) {
+      console.error('Password reset email error:', err);
+      const errorMessage = err.code === 'auth/user-not-found'
+        ? 'No account was found for this email address.'
+        : err.message || 'Failed to send password reset email.';
+      return res.status(500).json({ error: errorMessage });
+    }
+  });
+});
 
 // ================================================================================
 // FUNCTION: SEND NEWSLETTER WELCOME EMAIL

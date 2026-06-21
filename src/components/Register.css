@@ -86,6 +86,17 @@
 .register-back-btn:hover {
   background: #e7d7c9;
 }
+
+.register-error {
+  margin-top: 8px;
+  padding: 12px;
+  background: #fdecea;
+  color: #b6020b;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
 .register-footer {
   width: 100%;
   margin-top: auto;
