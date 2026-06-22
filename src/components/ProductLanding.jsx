@@ -1,7 +1,7 @@
 import CustomerReviewList from './CustomerReviewList';
 import './CustomerReviewList.css';
 import CustomerReviewDrawer from './CustomerReviewDrawer';
-import { addDoc, serverTimestamp } from 'firebase/firestore';
+import { addDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import './CustomerReviewDrawer.css';
 // Vite: import all images in assets at build time
 // Updated to new Vite API
@@ -76,6 +76,14 @@ function ProductLanding({ products, onAddToCart, onAddToWishlist }) {
   // Customer reviews state for summary (must be after product is determined)
   const [allReviews, setAllReviews] = useState([]);
   const [showReviewDrawer, setShowReviewDrawer] = useState(false);
+  const [editingReview, setEditingReview] = useState(null);
+  const [myReviewIds, setMyReviewIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('myReviewIds')) || [];
+    } catch (e) {
+      return [];
+    }
+  });
   useEffect(() => {
     if (!product?.id) return;
     const q = query(collection(db, 'reviews'), where('productId', '==', product.id));
@@ -325,7 +333,10 @@ function ProductLanding({ products, onAddToCart, onAddToWishlist }) {
             <div className="info-content reviews">
               <CustomerReviewSummary
                 reviews={allReviews}
-                onWriteReview={() => setShowReviewDrawer(true)}
+                onWriteReview={() => {
+                  setEditingReview(null);
+                  setShowReviewDrawer(true);
+                }}
               />
             </div>
           )}
@@ -334,29 +345,52 @@ function ProductLanding({ products, onAddToCart, onAddToWishlist }) {
         {/* Review Drawer/Modal */}
         <CustomerReviewDrawer
           open={showReviewDrawer}
+          initialData={editingReview}
           onClose={() => setShowReviewDrawer(false)}
           onSubmit={async ({ name, email, rating, comment }) => {
             if (!product?.id) return;
             try {
-              await addDoc(collection(db, 'reviews'), {
-                productId: product.id,
-                userName: name,
-                userEmail: email,
-                rating,
-                review: comment,
-                createdAt: serverTimestamp(),
-              });
+              if (editingReview) {
+                await updateDoc(doc(db, 'reviews', editingReview.id), {
+                  userName: name,
+                  userEmail: email,
+                  rating,
+                  review: comment,
+                  updatedAt: serverTimestamp(),
+                });
+                alert("Your review has been updated successfully.");
+              } else {
+                const docRef = await addDoc(collection(db, 'reviews'), {
+                  productId: product.id,
+                  userName: name,
+                  userEmail: email,
+                  rating,
+                  review: comment,
+                  createdAt: serverTimestamp(),
+                });
+                const newIds = [...myReviewIds, docRef.id];
+                setMyReviewIds(newIds);
+                localStorage.setItem('myReviewIds', JSON.stringify(newIds));
+                alert("Thank you! Your review has been submitted successfully.");
+              }
               setShowReviewDrawer(false);
-              alert("Thank you! Your review has been submitted successfully.");
+              setEditingReview(null);
             } catch (err) {
               console.error("Error submitting review:", err);
-              alert("Sorry, we couldn't submit your review at this time. Please try again later.");
+              alert("Sorry, we couldn't save your review at this time. Please try again later.");
             }
           }}
         />
 
         {/* Show all reviews below the drawer */}
-        <CustomerReviewList reviews={allReviews} />
+        <CustomerReviewList 
+          reviews={allReviews} 
+          myReviewIds={myReviewIds}
+          onEdit={(r) => {
+            setEditingReview(r);
+            setShowReviewDrawer(true);
+          }}
+        />
       </div>
     </>
   );

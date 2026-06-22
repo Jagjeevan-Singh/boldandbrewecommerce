@@ -28,11 +28,12 @@ service cloud.firestore {
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'owner');
     }
     
-    // Reviews - public read, public create
+    // Reviews - public read, public create, public update
     match /reviews/{reviewId} {
       allow read: if true;
       allow create: if true;
-      allow update, delete: if request.auth != null && 
+      allow update: if true;
+      allow delete: if request.auth != null && 
         (request.auth.uid == resource.data.userId || 
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'owner');
     }
