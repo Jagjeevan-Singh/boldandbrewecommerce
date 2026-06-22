@@ -337,15 +337,21 @@ function ProductLanding({ products, onAddToCart, onAddToWishlist }) {
           onClose={() => setShowReviewDrawer(false)}
           onSubmit={async ({ name, email, rating, comment }) => {
             if (!product?.id) return;
-            await addDoc(collection(db, 'reviews'), {
-              productId: product.id,
-              userName: name,
-              userEmail: email,
-              rating,
-              review: comment,
-              createdAt: serverTimestamp(),
-            });
-            setShowReviewDrawer(false);
+            try {
+              await addDoc(collection(db, 'reviews'), {
+                productId: product.id,
+                userName: name,
+                userEmail: email,
+                rating,
+                review: comment,
+                createdAt: serverTimestamp(),
+              });
+              setShowReviewDrawer(false);
+              alert("Thank you! Your review has been submitted successfully.");
+            } catch (err) {
+              console.error("Error submitting review:", err);
+              alert("Sorry, we couldn't submit your review at this time. Please try again later.");
+            }
           }}
         />
 
