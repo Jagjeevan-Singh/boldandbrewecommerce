@@ -1,19 +1,21 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { sendPasswordResetEmail } from 'firebase/auth';
-import { auth } from '../firebase';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '../firebase';
 import Header from './Header';
 import './Login.css';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [step, setStep] = useState("email"); // "email" | "otp" | "success"
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
+  const handleRequestOTP = async (e) => {
     e.preventDefault();
     setError("");
     setMessage("");
@@ -25,48 +27,36 @@ export default function ForgotPassword() {
     }
 
     setIsSubmitting(true);
-
-    const PROJECT_ID = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'boldandbrew-40d63';
-    const REGION = import.meta.env.VITE_FIREBASE_FUNCTIONS_REGION || 'us-central1';
-    const FUNCTIONS_BASE = import.meta.env.VITE_FIREBASE_FUNCTIONS_BASE_URL
-      || (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true'
-        ? `http://localhost:5001/${PROJECT_ID}/${REGION}`
-        : `https://${REGION}-${PROJECT_ID}.cloudfunctions.net`);
-
-    const resetEndpoint = `${FUNCTIONS_BASE}/sendPasswordResetEmail`;
-
     try {
-      const res = await fetch(resetEndpoint, {
-        method: 'POST',
-        mode: 'cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: trimmedEmail })
-      });
-
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(body.error || `Unable to send reset email. Received ${res.status}.`);
-      }
-
-      setMessage('If an account exists for that email, a password reset link has been sent. Please check your inbox and spam folder.');
+      const requestOTP = httpsCallable(functions, 'requestUserPasswordResetOTP');
+      await requestOTP({ email: trimmedEmail });
+      setMessage("OTP sent to your email. Please check your inbox.");
+      setStep("otp");
     } catch (err) {
-      const message = err.message || 'Unable to send reset email. Please try again later.';
+      setError(err.message || "Failed to send OTP. Please try again later.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-      if (message.includes('Failed to fetch') || message.includes('NetworkError')) {
-        try {
-          await sendPasswordResetEmail(auth, trimmedEmail);
-          setMessage('A password reset email has been sent via Firebase auth. Please check your inbox and spam folder.');
-        } catch (firebaseErr) {
-          const firebaseMessage = firebaseErr.code === 'auth/user-not-found'
-            ? 'No account was found for this email address.'
-            : firebaseErr.code === 'auth/invalid-email'
-              ? 'Please enter a valid email address.'
-              : firebaseErr.message || 'Unable to send reset email via Firebase. Please try again later.';
-          setError(`${firebaseMessage} If you do not receive an email, check your spam folder.`);
-        }
-      } else {
-        setError(`${message} If you do not receive an email, check your spam folder.`);
-      }
+  const handleVerifyOTP = async (e) => {
+    e.preventDefault();
+    setError("");
+    setMessage("");
+
+    if (!otp || !newPassword) {
+      setError("Please enter the OTP and your new password.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const verifyOTP = httpsCallable(functions, 'verifyUserPasswordResetOTP');
+      await verifyOTP({ email: email.trim(), otp, newPassword });
+      setMessage("Password reset successfully. You can now login.");
+      setStep("success");
+    } catch (err) {
+      setError(err.message || "Failed to verify OTP.");
     } finally {
       setIsSubmitting(false);
     }
@@ -79,22 +69,69 @@ export default function ForgotPassword() {
         <div className="login-main-box">
           <div className="login-form-col" style={{margin: '0 auto', width: '100%'}}>
             <h2 className="login-title">Reset Password</h2>
-            <p>Enter your email address to receive a password reset link.</p>
-            <form onSubmit={handleSubmit} autoComplete="on">
-              <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                className="input"
-                autoComplete="email"
-                required
-              />
-              <button className="btn login-btn" type="submit">Send Reset Link</button>
-            </form>
-            {message && <div className="login-success">{message}</div>}
+            
+            {step === "email" && (
+              <>
+                <p>Enter your email address to receive a password reset OTP.</p>
+                <form onSubmit={handleRequestOTP} autoComplete="on">
+                  <input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    className="input"
+                    autoComplete="email"
+                    required
+                  />
+                  <button className="btn login-btn" type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Sending..." : "Send OTP"}
+                  </button>
+                </form>
+              </>
+            )}
+
+            {step === "otp" && (
+              <>
+                <p>Enter the 6-digit OTP sent to <b>{email}</b> and your new password.</p>
+                <form onSubmit={handleVerifyOTP}>
+                  <input
+                    type="text"
+                    placeholder="6-digit OTP"
+                    value={otp}
+                    onChange={e => setOtp(e.target.value)}
+                    className="input"
+                    maxLength={6}
+                    required
+                  />
+                  <input
+                    type="password"
+                    placeholder="New Password"
+                    value={newPassword}
+                    onChange={e => setNewPassword(e.target.value)}
+                    className="input"
+                    required
+                  />
+                  <button className="btn login-btn" type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Resetting..." : "Verify & Reset"}
+                  </button>
+                </form>
+                <button className="register-back-btn" style={{marginTop:16}} onClick={() => { setStep("email"); setError(""); setMessage(""); }}>Back</button>
+              </>
+            )}
+
+            {step === "success" && (
+              <div style={{ textAlign: 'center', margin: '20px 0' }}>
+                <p style={{ color: 'green', fontSize: '1.1rem', fontWeight: 'bold' }}>{message}</p>
+                <button className="btn login-btn" style={{marginTop:20}} onClick={() => navigate('/login')}>Go to Login</button>
+              </div>
+            )}
+
+            {message && step !== "success" && <div className="login-success">{message}</div>}
             {error && <div className="login-error">{error}</div>}
-            <button className="register-back-btn" style={{marginTop:16}} onClick={() => navigate('/login')}>Back to Login</button>
+            
+            {step !== "success" && (
+              <button className="register-back-btn" style={{marginTop:16}} onClick={() => navigate('/login')}>Back to Login</button>
+            )}
           </div>
         </div>
       </div>

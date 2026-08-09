@@ -1,0 +1,16 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Bold and Brew",
+  "url": "https://www.boldandbrew.in",
+  "logo": "https://www.boldandbrew.in/placeholder-logo.png",
+  "sameAs": [
+    "https://www.instagram.com/boldandbrew",
+    "https://www.facebook.com/boldandbrew"
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+91-0000000000",
+    "contactType": "customer service"
+  }
+}

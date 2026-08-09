@@ -1,0 +1,8 @@
+Step 1: Submit sitemap.xml to Google Search Console under Sitemaps section
+Step 2: Submit sitemap.xml to Bing Webmaster Tools
+Step 3: Use URL Inspection tool in Google Search Console to request indexing for homepage and all product pages individually
+Step 4: Set up Google Search Console email alerts for coverage errors and manual actions
+Step 5: Submit the website to IndexNow at indexnow.org for faster indexing across Bing and other participating search engines
+Step 6: Create a Google Business Profile at business.google.com using the registered Bold and Brew business address — add all product photos, brand description, website link, and product categories
+Step 7: Create a Justdial business listing for Bold and Brew with consistent NAP details
+Step 8: Verify the website in Bing Webmaster Tools and run the SEO analyser tool on all key pages

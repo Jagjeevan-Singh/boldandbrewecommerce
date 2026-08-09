@@ -1707,4 +1707,96 @@ exports.verifyAdminPasswordResetOTP = functions.https.onCall(async (data, contex
     throw new functions.https.HttpsError('internal', error.message || 'Failed to verify OTP and reset password.');
   }
 });
+// ================================================================================
+// USER PASSWORD RESET (OTP)
+// ================================================================================
+exports.requestUserPasswordResetOTP = functions.https.onCall(async (data, context) => {
+  const email = data.email?.trim();
+  if (!email) {
+    throw new functions.https.HttpsError('invalid-argument', 'Email is required.');
+  }
+
+  try {
+    // 1. Find user by email
+    const userRecord = await admin.auth().getUserByEmail(email);
+    
+    // 2. Generate 6-digit OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // 3. Save to Firestore with expiration (10 minutes)
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    await db.collection('user_password_reset_otps').doc(email).set({
+      otp,
+      expiresAt: admin.firestore.Timestamp.fromDate(expiresAt),
+      uid: userRecord.uid
+    });
+
+    // 4. Send Email
+    const htmlEmail = `
+      <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 500px; margin: auto; border: 1px solid #eee; border-radius: 8px;">
+        <h2 style="color: #3e2723;">Password Reset Request</h2>
+        <p>Hello,</p>
+        <p>You have requested a password reset for your Bold & Brew account. Your One-Time Password (OTP) is:</p>
+        <h1 style="color: #bf360c; font-size: 32px; text-align: center; background: #faf7f5; padding: 10px; border-radius: 4px;">${otp}</h1>
+        <p>This OTP will expire in 10 minutes.</p>
+        <p>If you did not request this, please ignore this email.</p>
+        <p style="font-size: 12px; color: #888; margin-top: 30px;">&copy; 2026 Bold & Brew Coffee</p>
+      </div>
+    `;
+
+    await sendEmailViaGmail(email, "Customer", "Password Reset OTP", htmlEmail);
+
+    return { success: true, message: 'OTP sent successfully.' };
+
+  } catch (error) {
+    console.error('Error requesting OTP:', error);
+    if (error.code === 'auth/user-not-found') {
+      throw new functions.https.HttpsError('not-found', 'No account was found for this email address.');
+    }
+    throw new functions.https.HttpsError('internal', error.message || 'Failed to send OTP.');
+  }
+});
+
+exports.verifyUserPasswordResetOTP = functions.https.onCall(async (data, context) => {
+  const { email, otp, newPassword } = data;
+  if (!email || !otp || !newPassword) {
+    throw new functions.https.HttpsError('invalid-argument', 'Email, OTP, and new password are required.');
+  }
+
+  try {
+    const docRef = db.collection('user_password_reset_otps').doc(email.trim());
+    const docSnap = await docRef.get();
+
+    if (!docSnap.exists) {
+      throw new functions.https.HttpsError('not-found', 'No pending OTP request found for this email.');
+    }
+
+    const record = docSnap.data();
+
+    // Verify OTP
+    if (record.otp !== otp.trim()) {
+      throw new functions.https.HttpsError('invalid-argument', 'Invalid OTP.');
+    }
+
+    // Verify expiration
+    if (record.expiresAt.toDate() < new Date()) {
+      throw new functions.https.HttpsError('failed-precondition', 'OTP has expired.');
+    }
+
+    // Update User Password
+    await admin.auth().updateUser(record.uid, {
+      password: newPassword
+    });
+
+    // Cleanup OTP record
+    await docRef.delete();
+
+    return { success: true, message: 'Password has been successfully reset.' };
+
+  } catch (error) {
+    console.error('Error verifying OTP:', error);
+    throw new functions.https.HttpsError('internal', error.message || 'Failed to verify OTP and reset password.');
+  }
+});
+
 // exports.listPickupAddresses = functions.region('asia-south1').https.onCall(async () => { throw new functions.https.HttpsError('unavailable','Removed'); });

@@ -1,0 +1,8 @@
+Compress all existing images to WebP format without changing filenames or replacing images visible to users
+Add lazy loading attribute to all below-the-fold images
+Minify existing CSS and JavaScript files
+Enable GZIP compression on the server
+Set browser caching headers for static assets with a minimum cache lifetime of 31536000 seconds for images and fonts
+Add preconnect tags for Google Fonts and any third-party scripts in the HTML head
+If using Shopify: enable Online Store speed optimisations in theme settings, remove unused apps, and enable lazy loading in theme.liquid
+If using WordPress: install WP Rocket or LiteSpeed Cache plugin and activate recommended settings without changing any content
