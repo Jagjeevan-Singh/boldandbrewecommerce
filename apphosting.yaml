@@ -13,4 +13,4 @@ scripts:
 
 outputFiles:
   serverApp:
-    include: [dist, server/app-hosting.js, package.json]
+    include: [dist, server/app-hosting.js, package.json, node_modules]
