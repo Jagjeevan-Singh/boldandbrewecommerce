@@ -21,7 +21,7 @@ if (useEmulator) {
 	firebaseConfig.projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'local-bandb';
 }
 
-const app = initializeApp(firebaseConfig);
+const app = useEmulator || firebaseConfig.apiKey ? initializeApp(firebaseConfig) : initializeApp();
 const auth = getAuth(app);
 const db = getFirestore(app);
 const functions = getFunctions(app, 'us-central1'); // Default region us-central1

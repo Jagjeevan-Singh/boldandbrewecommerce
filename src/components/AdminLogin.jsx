@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { sendPasswordResetEmail, signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
-import { auth, db, functions } from "../firebase";
-import { httpsCallable } from "firebase/functions";
+import { auth, db } from "../firebase";
 import "./AdminLogin.css";
 
 import logo from "../assets/logo.png";
@@ -16,12 +15,8 @@ export default function AdminLogin() {
   const [success, setSuccess] = useState("");
   const navigate = useNavigate();
 
-  // Reset password states
   const [resetMode, setResetMode] = useState(false);
-  const [resetStep, setResetStep] = useState("email"); // "email" | "otp"
   const [resetEmail, setResetEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [newPassword, setNewPassword] = useState("");
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -48,40 +43,23 @@ export default function AdminLogin() {
     }
   };
 
-  const handleRequestOTP = async (e) => {
+  const handlePasswordReset = async (e) => {
     e.preventDefault();
     setError("");
     setSuccess("");
     setLoading(true);
+    const message = "If an account exists for this email, check your inbox for a password reset link.";
     try {
-      const requestOTP = httpsCallable(functions, 'requestAdminPasswordResetOTP');
-      await requestOTP({ email: resetEmail });
-      setSuccess("OTP sent to your email. Please check your inbox.");
-      setResetStep("otp");
+      await sendPasswordResetEmail(auth, resetEmail.trim());
+      setSuccess(message);
     } catch (err) {
-      setError(err.message || "Failed to send OTP.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerifyOTP = async (e) => {
-    e.preventDefault();
-    setError("");
-    setSuccess("");
-    setLoading(true);
-    try {
-      const verifyOTP = httpsCallable(functions, 'verifyAdminPasswordResetOTP');
-      await verifyOTP({ email: resetEmail, otp, newPassword });
-      setSuccess("Password reset successfully. You can now login.");
-      setResetMode(false);
-      setResetStep("email");
-      setEmail(resetEmail); // prefill login email
-      setResetEmail("");
-      setOtp("");
-      setNewPassword("");
-    } catch (err) {
-      setError(err.message || "Failed to verify OTP.");
+      if (err.code === "auth/user-not-found") {
+        setSuccess(message);
+      } else {
+        setError(err.code === "auth/too-many-requests"
+          ? "Too many requests. Please try again later."
+          : "We couldn't send the reset link. Please check the email address and try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -118,58 +96,33 @@ export default function AdminLogin() {
             <button className="admin-login-btn" type="submit" disabled={loading}>
               {loading ? "Logging in..." : "Login"}
             </button>
-            <div className="admin-login-forgot-link" onClick={() => { setResetMode(true); setError(""); setSuccess(""); }}>
+            <button type="button" className="admin-login-forgot-link" disabled={loading} onClick={() => { setResetEmail(email); setResetMode(true); setError(""); setSuccess(""); }}>
               Forgot Password?
-            </div>
+            </button>
           </form>
         ) : (
-          <div className="admin-login-form">
-            {resetStep === "email" ? (
-              <form onSubmit={handleRequestOTP}>
-                <input
-                  className="admin-login-input"
-                  type="email"
-                  placeholder="Admin Email"
-                  value={resetEmail}
-                  onChange={(e) => setResetEmail(e.target.value)}
-                  required
-                />
-                <button className="admin-login-btn" type="submit" disabled={loading}>
-                  {loading ? "Sending OTP..." : "Send OTP"}
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleVerifyOTP}>
-                <input
-                  className="admin-login-input"
-                  type="text"
-                  placeholder="6-digit OTP"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  maxLength={6}
-                  required
-                />
-                <input
-                  className="admin-login-input"
-                  type="password"
-                  placeholder="New Password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  required
-                />
-                <button className="admin-login-btn" type="submit" disabled={loading}>
-                  {loading ? "Resetting..." : "Verify & Reset"}
-                </button>
-              </form>
-            )}
-            <div className="admin-login-forgot-link" onClick={() => { setResetMode(false); setResetStep("email"); setError(""); setSuccess(""); }}>
+          <form className="admin-login-form" onSubmit={handlePasswordReset}>
+            <input
+              className="admin-login-input"
+              type="email"
+              autoComplete="email"
+              aria-label="Admin Email"
+              placeholder="Admin Email"
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+              required
+            />
+            <button className="admin-login-btn" type="submit" disabled={loading}>
+              {loading ? "Sending link..." : "Send Reset Link"}
+            </button>
+            <button type="button" className="admin-login-forgot-link" disabled={loading} onClick={() => { setEmail(resetEmail.trim()); setResetMode(false); setError(""); setSuccess(""); }}>
               Back to Login
-            </div>
-          </div>
+            </button>
+          </form>
         )}
 
-        {error && <div className="admin-login-error">{error}</div>}
-        {success && <div className="admin-login-success" style={{ color: "green", marginTop: "1rem", fontSize: "0.9rem", textAlign: "center" }}>{success}</div>}
+        {error && <div className="admin-login-error" role="alert">{error}</div>}
+        {success && <div className="admin-login-success" role="status">{success}</div>}
       </div>
     </div>
   );
