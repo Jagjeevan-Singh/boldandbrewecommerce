@@ -90,15 +90,18 @@ export default function BestSellerSection({ onAdd, onWishlist, products = [] }) 
           {itemsToDisplay.map((p, index) => {
             const normalized = getNormalizedProduct(p);
             const outOfStock = normalized.stock === 0;
+            const productId = products.some(product => product.id === normalized.id)
+              ? normalized.id : normalized.name.replace(/ /g, '-').toLowerCase();
+            const openProduct = () => navigate(`/product/${encodeURIComponent(productId)}`, { state: { product: normalized } });
             return (
               <div
                 className="best-seller-card"
                 key={normalized.id}
                 style={{ background: p.highlight || highlightColors[index % highlightColors.length], opacity: outOfStock ? 0.7 : 1 }}
-                onClick={() => navigate(`/product/${encodeURIComponent(normalized.name.replace(/ /g, '-').toLowerCase())}`, { state: { product: normalized } })}
+                onClick={openProduct}
                 tabIndex={0}
                 role="button"
-                onKeyDown={e => { if (e.key === 'Enter') navigate(`/product/${encodeURIComponent(normalized.name.replace(/ /g, '-').toLowerCase())}`, { state: { product: normalized } }); }}
+                onKeyDown={e => { if (e.key === 'Enter') openProduct(); }}
               >
                 {/* Tag removed as per request */}
                 <div className="best-seller-img-container">

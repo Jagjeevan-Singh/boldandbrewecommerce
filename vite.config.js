@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { publicHtml } from './build/public-html.js'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), publicHtml()],
   resolve: {
     extensions: ['.js', '.jsx', '.json']
   },

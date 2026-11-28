@@ -16,8 +16,8 @@ const About = () => {
       <div className="about-main-content">
         <div className="about-story-card">
           <p className="about-description">
-            Welcome to <b>Bold & Brew</b> — your destination for <span className="coffee-highlight">premium coffee experiences</span> that fuel your day and satisfy your soul.<br /><br />
-            We are more than just a coffee brand; we are a <span className="coffee-highlight">lifestyle movement</span> for those who live passionately, work relentlessly, and crave that perfect cup to start or end their day.
+            <b>Bold &amp; Brew</b> makes <span className="coffee-highlight">premium instant coffee</span> for café-style coffee at home. Choose pure instant coffee powder or a South Indian-style blend made with 70% coffee and 30% chicory.<br /><br />
+            Order online for delivery across India. Enjoy your coffee hot or iced, or use it to make a latte or cappuccino at home.
           </p>
           <blockquote className="about-quote">“Where every cup tells a story.”</blockquote>
         </div>

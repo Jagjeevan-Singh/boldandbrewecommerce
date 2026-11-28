@@ -2,3 +2,13 @@
 * {
   box-sizing: border-box;
 }
+.initial-page {
+  max-width: 56rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.initial-page a {
+  color: inherit;
+  text-decoration: underline;
+}

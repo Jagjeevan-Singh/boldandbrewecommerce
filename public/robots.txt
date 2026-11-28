@@ -1,18 +1,14 @@
+# Public storefront pages are available to search crawlers, including Googlebot,
+# OAI-SearchBot and Claude-SearchBot.
 User-agent: *
 Allow: /
-Allow: /products
-Allow: /orders-list
-Allow: /about
-Allow: /contact
-Allow: /privacy-policy
-Allow: /terms-of-service
-
 Disallow: /admin
+Disallow: /cart
 Disallow: /checkout
+Disallow: /payment
 Disallow: /order-confirmed
-Disallow: /my-account
+Disallow: /orders
+Disallow: /account
+Disallow: /wishlist
 
 Sitemap: https://boldandbrew.com/sitemap.xml
-
-# Crawl delay in seconds
-Crawl-delay: 1

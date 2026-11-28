@@ -101,6 +101,7 @@
   overflow: hidden;
 }
 
+.recipe-page h1,
 .recipe-page h2 {
   font-size: 2.3rem;
   font-weight: 800;
@@ -159,6 +160,7 @@
     padding: 24px 6vw 24px 6vw;
     margin: 24px 0 32px 0;
   }
+  .recipe-page h1,
   .recipe-page h2 {
     font-size: 1.5rem;
   }

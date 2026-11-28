@@ -13,9 +13,10 @@ function ProductImage({ src, alt, ...props }) {
 }
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { FaCartPlus, FaHeart } from 'react-icons/fa';
 import ProductRating from './ProductRating';
+import { shopIntroduction } from '../publicPages';
 import './ProductsPage.css';
 
 function ProductsPage({ products, onAdd, onWishlist, searchTerm = '', setSearchTerm }) {
@@ -573,6 +574,9 @@ function ProductsPage({ products, onAdd, onWishlist, searchTerm = '', setSearchT
             </div>
           </div>
 
+          <h1>Shop Instant Coffee Powder</h1>
+          <p>{shopIntroduction} <Link to="/shipping-policy">See delivery across India</Link>.</p>
+
           {/* Products Grid */}
           <div className="product-grid" style={{
             display: 'grid',
@@ -630,7 +634,7 @@ function ProductsPage({ products, onAdd, onWishlist, searchTerm = '', setSearchT
                         cursor: 'pointer'
                       }}
                     />
-                    <h3 className="product-title" onClick={() => handleProductClick(product)} style={{
+                    <h3 className="product-title" style={{
                       fontSize: isMobile ? '0.9rem' : '1rem',
                       margin: isMobile ? '6px 0 4px 0' : '8px 0 6px 0',
                       color: '#333333',
@@ -643,7 +647,11 @@ function ProductsPage({ products, onAdd, onWishlist, searchTerm = '', setSearchT
                       WebkitBoxOrient: 'vertical',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis'
-                    }}>{product.name}</h3>
+                    }}>
+                      <Link to={`/product/${encodeURIComponent(product.id)}`} state={{ product, fromProductsPage: true }} style={{ color: 'inherit', textDecoration: 'none' }}>
+                        {product.name}
+                      </Link>
+                    </h3>
                     <div className="product-rating-row" style={{
                       margin: isMobile ? '4px 0 6px 0' : '4px 0 8px 0',
                       display: 'flex',

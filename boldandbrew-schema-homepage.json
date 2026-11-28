@@ -1,16 +1,26 @@
 {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "Bold and Brew",
-  "url": "https://www.boldandbrew.in",
-  "logo": "https://www.boldandbrew.in/placeholder-logo.png",
-  "sameAs": [
-    "https://www.instagram.com/boldandbrew",
-    "https://www.facebook.com/boldandbrew"
-  ],
-  "contactPoint": {
-    "@type": "ContactPoint",
-    "telephone": "+91-0000000000",
-    "contactType": "customer service"
-  }
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://boldandbrew.com/#organization",
+      "name": "Bold & Brew",
+      "alternateName": "Bold and Brew",
+      "url": "https://boldandbrew.com/",
+      "logo": "https://boldandbrew.com/logo.png",
+      "email": "boldandbrew@gmail.com",
+      "description": "Online instant coffee brand offering pure instant coffee and a South Indian-style coffee and chicory blend, with delivery across India."
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://boldandbrew.com/#website",
+      "name": "Bold & Brew",
+      "alternateName": "Bold and Brew",
+      "url": "https://boldandbrew.com/",
+      "inLanguage": "en-IN",
+      "publisher": {
+        "@id": "https://boldandbrew.com/#organization"
+      }
+    }
+  ]
 }

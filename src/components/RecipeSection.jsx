@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import espressoImg from '../assets/espresso.jpg';
 import espressoHoverImg from '../assets/espresso2.png';
 import cappuccinoImg from '../assets/cappuccino.jpg';
@@ -32,26 +32,30 @@ const recipes = [
 ];
 
 function RecipeSection() {
-  const navigate = useNavigate();
-
   return (
     <section className="recipe-section">
-      <h2>Discover Our Recipes</h2>
+      <h2>Instant Coffee Recipes</h2>
       <div className="recipe-grid">
         {recipes.map((recipe) => (
-          <div
+          <Link
             key={recipe.id}
             className="recipe-card"
-            onClick={() => navigate(recipe.link)}
+            to={recipe.link}
+            style={{ color: 'inherit', textDecoration: 'none' }}
           >
             <div className="recipe-image-container">
               <img src={recipe.image} alt={recipe.title} className="recipe-image" />
               <img src={recipe.hoverImage} alt={recipe.title} className="recipe-hover-image" />
             </div>
             <h3>{recipe.title}</h3>
-          </div>
+          </Link>
         ))}
       </div>
+      <p>
+        <Link to="/recipe/cold-coffee">Cold coffee recipe</Link>
+        {' · '}
+        <Link to="/recipe/black-coffee">Black coffee recipe</Link>
+      </p>
     </section>
   );
 }

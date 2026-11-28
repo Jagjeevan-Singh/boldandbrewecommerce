@@ -9,10 +9,9 @@ import banner4 from "../assets/banner4.jpg";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import "./Banner.css";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 function Banner() {
-  const navigate = useNavigate();
   const [banners, setBanners] = useState([]);
 
   useEffect(() => {
@@ -41,10 +40,6 @@ function Banner() {
     arrows: true,
   };
 
-  const handleBannerClick = () => {
-    navigate('/products');
-  };
-
   // Default banners if none configured
   const defaultBanners = [
     { webImage: banner1, mobileImage: banner1 },
@@ -59,12 +54,14 @@ function Banner() {
     <div className="banner-slider">
       <Slider {...settings}>
         {displayBanners.map((banner, index) => (
-          <div key={index} onClick={handleBannerClick} style={{ cursor: 'pointer' }}>
-            <picture>
-              <source media="(max-width: 768px)" srcSet={banner.mobileImage} />
-              <source media="(min-width: 769px)" srcSet={banner.webImage} />
-              <img src={banner.webImage} alt={`Banner ${index + 1}`} className="banner-image" />
-            </picture>
+          <div key={index}>
+            <Link to="/products" aria-label="Shop Bold & Brew instant coffee">
+              <picture>
+                <source media="(max-width: 768px)" srcSet={banner.mobileImage} />
+                <source media="(min-width: 769px)" srcSet={banner.webImage} />
+                <img src={banner.webImage} alt={banner.alt || ''} className="banner-image" />
+              </picture>
+            </Link>
           </div>
         ))}
       </Slider>

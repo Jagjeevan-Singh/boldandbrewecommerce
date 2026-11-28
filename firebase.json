@@ -20,11 +20,12 @@
     {
       "target": "boldandbrewecommerce",
       "public": "dist",
+      "cleanUrls": true,
       "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
       "rewrites": [
         {
           "source": "**",
-          "destination": "/index.html"
+          "destination": "/app-shell.html"
         }
       ]
     }

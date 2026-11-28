@@ -1,11 +1,14 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { FaRegStar } from 'react-icons/fa';
+import { simpleRecipes } from '../simpleRecipes';
+import { publicPages } from '../publicPages';
 import './RecipePage.css';
 
 function RecipePage() {
   const { type } = useParams();
 
   const recipeDetails = {
+    ...simpleRecipes,
     espresso: {
       title: 'How to Make the Perfect Instant Espresso',
       custom: (
@@ -165,12 +168,15 @@ function RecipePage() {
     }
   };
 
-  const recipe = recipeDetails[type];
+  const routeType = type?.toLowerCase();
+  const recipe = Object.hasOwn(recipeDetails, routeType) ? recipeDetails[routeType] : null;
 
   if (!recipe) return <p>Recipe not found.</p>;
 
   return (
     <div className="recipe-page">
+      <h1>{recipe.title}</h1>
+      <p>{recipe.introduction || publicPages[`/recipe/${routeType}`][1]}</p>
       {recipe.custom ? (
         <>
           {recipe.custom}
@@ -181,7 +187,6 @@ function RecipePage() {
         </>
       ) : (
         <>
-          <h2>{recipe.title}</h2>
           <p><strong>Preparation Time:</strong> {recipe.prepTime}</p>
           <p><strong>Serves:</strong> {recipe.serves}</p>
           <h3>Ingredients</h3>
@@ -194,6 +199,7 @@ function RecipePage() {
           </ol>
         </>
       )}
+      <p><Link to="/products">Shop Bold &amp; Brew instant coffee</Link></p>
     </div>
   );
 }

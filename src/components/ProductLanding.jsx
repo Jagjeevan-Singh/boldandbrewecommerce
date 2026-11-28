@@ -1,6 +1,7 @@
 import CustomerReviewList from './CustomerReviewList';
 import './CustomerReviewList.css';
 import CustomerReviewDrawer from './CustomerReviewDrawer';
+import { PageSeo } from './PageSeo';
 import { addDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import './CustomerReviewDrawer.css';
 // Vite: import all images in assets at build time
@@ -95,16 +96,20 @@ function ProductLanding({ products, onAddToCart, onAddToWishlist }) {
 
   // For espresso, show a fixed set of images as gallery
   // Live subscription to this product doc to get updated images
-  const [liveProduct, setLiveProduct] = useState(null);
+  const [productSnapshot, setProductSnapshot] = useState(null);
   useEffect(() => {
     if (!id) return;
     const ref = doc(db, 'products', id);
-    const unsub = onSnapshot(ref, snap => {
-      if (snap.exists()) setLiveProduct({ id: snap.id, ...snap.data() });
+    const unsub = onSnapshot(ref, { includeMetadataChanges: true }, snap => {
+      if (snap.exists() || !snap.metadata.fromCache) {
+        setProductSnapshot({ id, product: snap.exists() ? { ...snap.data(), id: snap.id } : null });
+      }
     });
     return () => unsub();
   }, [id]);
 
+  const currentSnapshot = productSnapshot?.id === id ? productSnapshot : null;
+  const liveProduct = currentSnapshot?.product;
   const effectiveProduct = liveProduct || product;
   // Build gallery strictly from Firestore product fields
   const dynamicImages = (effectiveProduct?.images && Array.isArray(effectiveProduct.images))
@@ -137,12 +142,64 @@ function ProductLanding({ products, onAddToCart, onAddToWishlist }) {
   const imgRef = useRef(null);
   const galleryRef = useRef(null);
 
+  // Only advertise catalog URLs that can be opened directly without router state.
+  const catalogProduct = String(effectiveProduct?.id) === id &&
+    (liveProduct || products.some(item => String(item.id) === id)) ? effectiveProduct : null;
+  const path = catalogProduct ? `/product/${encodeURIComponent(id)}` : undefined;
+  const name = catalogProduct?.name?.trim();
+  const displayedName = effectiveProduct?.name || '';
+  const isChicoryBlend = /\b70\s*%\s*coffee[\s,/&-]+30\s*%\s*chicory\b/i.test(displayedName);
+  const isPureCoffee = /\bpure instant coffee\b/i.test(displayedName);
+  const shortName = name?.split('|')[0].replace(/^Bold\s*&\s*Brew\s*/i, '').trim();
+  const jarSize = name?.match(/\b\d+\s*g\b/i)?.[0];
+  const productTitle = isChicoryBlend
+    ? 'South Indian-Style Instant Coffee with Chicory'
+    : shortName;
+  const title = jarSize && productTitle && !productTitle.includes(jarSize)
+    ? `${productTitle} ${jarSize}` : productTitle;
+  const rawDescription = catalogProduct?.description;
+  const description = (Array.isArray(rawDescription) ? rawDescription.join(' ') : String(rawDescription || ''))
+    .replace(/\s+/g, ' ').trim();
+  const imageSource = galleryImages[0];
+  const imageAsset = imageSource && (Object.entries(images).find(([key]) => key.endsWith(`/${imageSource}`))?.[1] || imageSource);
+  const image = imageAsset && /^(https?:\/\/|\/)/.test(imageAsset)
+    ? new URL(imageAsset, 'https://boldandbrew.com').href : undefined;
+  const price = Number(catalogProduct?.price);
+  const stock = catalogProduct?.stock;
+  const schema = name && image && Number.isFinite(price) && price > 0 ? {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name,
+    image,
+    ...(description && { description }),
+    brand: { '@type': 'Brand', name: catalogProduct.brand || 'Bold & Brew' },
+    offers: {
+      '@type': 'Offer',
+      url: `https://boldandbrew.com${path}`,
+      priceCurrency: 'INR',
+      price,
+      ...(Number.isFinite(stock) && stock >= 0 && {
+        availability: stock === 0 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      }),
+    },
+  } : null;
+  const seo = <PageSeo
+    path={path}
+    title={title || 'Coffee Products'}
+    description={description.length > 160 ? `${description.slice(0, 157).replace(/\s+\S*$/, '')}…` : description}
+    image={image}
+    type={catalogProduct ? 'product' : 'website'}
+    noIndex={Boolean(currentSnapshot && !catalogProduct)}
+  />;
+
   if (!effectiveProduct) {
-    return <div style={{ padding: '2rem', textAlign: 'center' }}>Product not found</div>;
+    return <>{seo}<div style={{ padding: '2rem', textAlign: 'center' }}>Product not found</div></>;
   }
 
   return (
     <>
+      {seo}
+      {schema && <script type="application/ld+json">{JSON.stringify(schema).replace(/</g, '\\u003c')}</script>}
 
       <div className="product-landing">
         {/* Main image and thumbnails */}
@@ -243,7 +300,7 @@ function ProductLanding({ products, onAddToCart, onAddToWishlist }) {
 
         {/* Right product details */}
         <div className="product-details">
-          <h2>{effectiveProduct.name}</h2>
+          <h1>{effectiveProduct.name}</h1>
           <span className="brand">{effectiveProduct.brand}</span>
           <div style={{ margin: '6px 0 8px 0' }}>
             <ProductRating productId={effectiveProduct.id} />
@@ -301,11 +358,9 @@ function ProductLanding({ products, onAddToCart, onAddToWishlist }) {
           </div>
           {openSections.inside && (
             <div className="info-content">
-              <p><b>100% pure instant coffee.</b></p>
-              <p>But that's only part of the story.</p>
-              <p>Our coffee is made from the finest Arabica and Robusta beans, carefully selected from high-altitude farms. Each bean is harvested with care and roasted to a perfect medium-dark, bringing out its rich, complex flavor.</p>
-              <p>We then use a specialized process to crystallize the brew, preserving the full aroma and taste of a freshly made cup. This ensures that every granule in this jar holds the promise of an exceptional coffee experience.</p>
-              <p>So, when you open this jar, you're not just getting instant coffee. You're getting the result of passion and dedication, transforming simple beans into a moment of pure bliss. It’s a cup made with love, ready for you to enjoy.</p>
+              {isChicoryBlend && <p>This South Indian-style instant coffee blend contains <b>70% coffee and 30% chicory</b>.</p>}
+              {!isChicoryBlend && isPureCoffee && <p>This jar contains <b>100% instant coffee</b> with no chicory.</p>}
+              <p>Check the product packaging for the full ingredient list and serving instructions.</p>
             </div>
           )}
         </div>
@@ -319,7 +374,6 @@ function ProductLanding({ products, onAddToCart, onAddToWishlist }) {
             <div className="info-content faqs">
               <div className="faq-item"><b>What is the shelf life of your instant coffee?</b><br/>Our instant coffee has a best-by date of 24 months from the date of manufacture. However, for the freshest and most vibrant flavor, we recommend enjoying it within 12-18 months of opening, as long as it is stored in a cool, dry place with the lid tightly sealed. Proper storage is key to preserving the rich aroma and taste of every granule.</div>
               <div className="faq-item"><b>Can I add the coffee powder to hot/cold milk or water?</b><br/>Absolutely! Our instant coffee is crafted to be versatile and dissolves beautifully in both hot and cold liquids.<br/><br/>For a Hot Coffee: Simply add 1-2 teaspoons of coffee powder to a cup of hot water or hot milk, stir until dissolved, and enjoy.<br/><br/>For a Cold Coffee: First, dissolve the coffee powder in a small amount of hot water to create a concentrate. Then, add cold water or chilled milk and ice. Stir vigorously or blend for a perfect, refreshing iced coffee.<br/><br/>Feel free to experiment with the ratios to create your perfect cup, whether it's a bold black coffee or a creamy latte.</div>
-              <div className="faq-item"><b>Which coffee beans are used to make Bold & Brew Instant Coffee?</b><br/>We believe in using the best ingredients to create an exceptional product. Our instant coffee is a carefully balanced blend of premium Arabica and Robusta beans. The Arabica beans provide a smooth, aromatic, and nuanced flavor profile, while the Robusta beans add a rich body and a delightful boldness to the blend. This combination ensures a well-rounded and satisfying coffee experience with every sip.</div>
             </div>
           )}
         </div>

@@ -2,6 +2,7 @@ import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { useState, useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc, collection, onSnapshot, query, where, getDocs } from 'firebase/firestore';
+import RouteSeo from './components/PageSeo';
 import { auth, db } from './firebase';
 
 import Layout from './components/Layout';
@@ -304,6 +305,7 @@ function App() {
       >
         <Router>
     <ErrorBoundary>
+    <RouteSeo />
     <Routes>
             {/* Home Page */}
             <Route

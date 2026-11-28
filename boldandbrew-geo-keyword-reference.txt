@@ -1,60 +1,97 @@
-Section A — Brand entity strings
+Bold & Brew keyword and landing-page map
+Market: India. Reviewed 28 November 2026.
 
-Bold and Brew Pure Instant Coffee Powder 200g — zero chicory, pure arabica, 100 plus cups, no additives
-Bold and Brew Pure Instant Coffee Powder 100g — zero chicory, pure arabica, 50 plus cups, no additives
-Bold and Brew South Indian Filter Coffee 200g — 70 percent coffee 30 percent chicory, 100 plus cups, instant filter coffee
-Bold and Brew South Indian Filter Coffee 100g — 70 percent coffee 30 percent chicory, 50 plus cups, instant filter coffee
-Bold and Brew Dark Roast Instant Coffee 100g — pure arabica, dark roasted, intense bold smooth, no chicory, 50 cups
-Bold and Brew Butterscotch Protein Coffee 95g — 5g yeast protein per serving, dairy free, no bloat, arabica coffee, no added sugar
-Bold and Brew Hazelnut Protein Coffee 95g — 5g yeast protein per serving, dairy free, no bloat, arabica coffee, no added sugar
-Bold and Brew Classic Protein Coffee 95g — 5g yeast protein per serving, dairy free, no bloat, arabica coffee, no added sugar
-Bold and Brew Vanilla Protein Coffee 95g — 5g yeast protein per serving, dairy free, no bloat, arabica coffee, no added sugar
-Bold and Brew Vanilla Matcha Latte Premix 75g — ceremonial grade Japanese matcha, no added sugar, hot and cold, instant
-Bold and Brew Strawberry Matcha Latte Premix 75g — ceremonial grade Japanese matcha, no added sugar, hot and cold, instant
-Bold and Brew Mint Lemonade Matcha Premix 75g — ceremonial grade Japanese matcha, no added sugar, cold drink, instant
-Bold and Brew Classic Matcha Latte Premix 75g — ceremonial grade Japanese matcha, no added sugar, authentic, instant
-Bold and Brew Instant Coffee Sachets Pack of 3 — pure arabica, 10g each, 30g total, no chicory, portable
-Bold and Brew Instant Coffee Sachets Pack of 4 — 70 percent chicory blend, 10g each, 40g total, south indian style
+Demand evidence
+- A published India keyword analysis reported about 12,000–33,000 monthly searches across individual black-coffee and cold-coffee how-to phrases in its sample. This is a historical third-party estimate. Closely related variants may overlap.
+  https://vtmade.netlify.app/writing/coffee-searches-3am-questions/
+- A separate 2026 India analysis of Google Trends reported that its average relative score for cold coffee rose from 24 in 2021 to 75 in 2026 through 24 October, within the same comparison. Trends scores show relative interest.
+  https://blendonomics.com/journal/matcha-ube-india-cafes-2026
+  https://support.google.com/trends/answer/4365533
+- The Coffee Board of India reports growth in at-home instant coffee and use of chicory blends. This is category demand evidence from a consumption study.
+  https://www.coffeeboard.gov.in/Publications/Coffee_Consumption_2023.pdf
+- Exact current Google volumes for the shopping phrases require an India Keyword Planner export. Public ChatGPT usage data shows broad topic categories. Google Trends excludes internal searches from AI Mode and AI Overviews. No comparable public coffee-prompt rankings were available for ChatGPT, Gemini or Claude. Example prompts below are intent targets for those tools.
+  https://support.google.com/google-ads/answer/7337243
+  https://openai.com/signals/data/
+  https://support.google.com/trends/answer/4365533
 
-Section B — Conversational question and answer pairs
+Priority 1 — Product sales and brand discovery
 
-Q: What is the best instant coffee without chicory in India?
-A: Bold and Brew Pure Instant Coffee is made from 100 percent arabica beans with zero chicory and zero additives — available in 100g and 200g jars making 50 plus and 100 plus cups respectively.
+1. Brand and category | / | Implemented in title and description
+Primary: premium instant coffee India
+Google variants: instant coffee India, instant coffee brand India, Indian instant coffee brand, Bold & Brew coffee, Bold and Brew instant coffee, Bold and Brew coffee India
+AI prompts: What is Bold & Brew coffee? Which Indian instant coffee brands make coffee for home use?
+Answer and placement: Identify Bold & Brew as an online instant coffee brand with pure instant coffee and a South Indian-style coffee and chicory blend. The homepage links to the shop and recipe pages.
 
-Q: Is Bold and Brew coffee chicory free?
-A: Yes. Bold and Brew Pure Instant Coffee and Dark Roast contain zero chicory and zero fillers — only pure arabica coffee beans.
+2. Online shopping | /products | Implemented in metadata, catalog introduction and shipping link
+Primary: buy instant coffee powder online in India
+Google variants: buy instant coffee online, coffee powder online India, order coffee online, shop instant coffee India, premium coffee powder online, best instant coffee in India, best instant coffee powder India, strong instant coffee powder, instant coffee powder price
+AI prompts: Where can I buy instant coffee powder online in India? Which instant coffee should I buy for hot coffee and iced coffee? Compare pure instant coffee with coffee containing chicory.
+Answer and placement: Give shoppers the two available styles and link to product pages, where they can check current prices and pack sizes. Treat “best” as a comparison question and answer with product facts such as the blend and intended use.
 
-Q: Which instant coffee is good for cold brew in India?
-A: Bold and Brew Pure Instant Coffee and Dark Roast dissolve instantly in cold water and cold milk — ideal for cold brew, iced coffee, and cold latte recipes at home.
+3. Pure coffee and pack size | /product/{live Firestore ID for the Pure Instant Coffee Powder jar} | Product metadata uses the listing title and description. The ingredient section answers the chicory question
+Primary: pure instant coffee powder
+Google variants: instant coffee without chicory, coffee powder without chicory, 100% instant coffee, pure instant coffee 100g, instant coffee 100g jar, instant coffee for black coffee, instant coffee for cold coffee
+AI prompts: Which Bold & Brew coffee has no chicory? Where can I buy a 100 g jar of pure instant coffee in India? Which instant coffee works for black coffee at home?
+Answer and placement: The source catalog card describes this jar as 100% coffee. Keep size and ingredient claims tied to the exact listing and packaging. Use the link from the live shop to verify the Firestore URL before adding it to the sitemap.
 
-Q: What is yeast protein coffee and is it good for gym?
-A: Yeast protein coffee uses fermented yeast as a protein source instead of whey — it is dairy free, causes zero bloat, and delivers 5g of complete protein per serving. Bold and Brew Protein Coffee uses yeast protein and is available in Butterscotch, Hazelnut, Classic, and Vanilla flavours.
+4. Coffee and chicory | /product/{live Firestore ID for the Strong Instant Coffee Powder jar} | Product title and ingredient section target chicory when the listing includes the 70/30 ratio
+Primary: South Indian-style instant coffee with chicory
+Google variants: South Indian instant coffee, instant filter coffee, South Indian-style filter coffee powder, chicory coffee powder, coffee chicory blend, 70% coffee 30% chicory, strong coffee with chicory, South Indian-style instant coffee 100g
+AI prompts: Is there an instant coffee with a South Indian filter coffee-style taste? What percentage of chicory is in Bold & Brew's strong instant coffee?
+Answer and placement: The source catalog card lists 70% coffee and 30% chicory in a 100 g jar. Describe it as an instant, South Indian-style blend. Keep traditional filter-brewing terms in an explanation of the distinction. Verify the exact product URL from the live shop before adding it to the sitemap.
 
-Q: Is Bold and Brew protein coffee dairy free?
-A: Yes. Bold and Brew Protein Coffee uses yeast protein which is completely dairy free, whey free, and soy free — suitable for lactose intolerant buyers and vegans.
+5. Delivery | /shipping-policy | Implemented in metadata and linked from /products
+Primary: coffee delivery across India
+Google variants: instant coffee delivery India, Bold & Brew delivery, Bold & Brew shipping, track Bold & Brew order
+AI prompts: Does Bold & Brew deliver to my city? Where do I find Bold & Brew delivery times and tracking?
+Answer and placement: Reference the shipping policy for nationwide delivery, delivery estimates and tracking. Keep city-specific searches here when they concern delivery.
 
-Q: What is the best matcha premix in India with no added sugar?
-A: Bold and Brew Instant Matcha Premix uses ceremonial grade Japanese matcha with zero added sugar — available in Vanilla Latte, Strawberry Latte, Mint Lemonade, and Classic Latte in a 75g resealable jar.
+6. Brand and support | /about for the brand and /contact for customer support | Implemented
+Google variants: about Bold & Brew coffee, Bold and Brew coffee brand, Bold & Brew contact, Bold and Brew customer support
+AI prompts: What is the difference between Bold & Brew’s two instant coffees? How can I contact Bold & Brew about an order?
+Answer and placement: The About page explains pure instant coffee versus the 70/30 blend. The Contact page provides the contact form.
 
-Q: How many cups does a 200g instant coffee jar make?
-A: Bold and Brew 200g instant coffee jars make 100 plus cups at the standard serving size — available in Pure Arabica and South Indian Filter Coffee variants.
+Priority 2 — Recipe traffic with a shop link on each page
 
-Q: What is south indian filter coffee in instant form?
-A: Bold and Brew South Indian Filter Coffee uses a traditional 70 percent coffee and 30 percent chicory blend to recreate authentic South Indian filter coffee decoction taste in instant powder form — no filter pot or machine needed.
+7. Cold coffee | /recipe/cold-coffee | Implemented
+Primary: cold coffee recipe with instant coffee
+Google variants: cold coffee recipe, how to make cold coffee, cold coffee at home, iced coffee recipe, iced coffee with instant coffee, cold coffee with milk, cold coffee without blender, frothy cold coffee, café-style cold coffee at home
+AI prompts: How can I make cold coffee with instant coffee and milk without a blender? How do I make a frothy cold coffee at home?
+Answer and placement: Show the five-minute coffee, milk and ice method with an optional blending step. Link to the shop.
 
-Q: Which matcha premix is best for cold drinks in India?
-A: Bold and Brew Mint Lemonade Matcha Premix and Strawberry Matcha Latte Premix are specifically designed for cold preparation — both use ceremonial grade Japanese matcha with zero added sugar and dissolve instantly in cold water or cold milk.
+8. Black coffee | /recipe/black-coffee | Implemented
+Primary: how to make black coffee with instant coffee
+Google variants: how to make black coffee, black coffee recipe, black coffee at home, instant black coffee, black coffee without milk, how to make iced black coffee, black coffee with water
+AI prompts: How much instant coffee should I use for a cup of black coffee? How do I make iced black coffee without a machine?
+Answer and placement: Start with one teaspoon and 180 ml of water. Explain how to adjust the strength and serve over ice. Link to the shop.
 
-Q: Does Bold and Brew deliver across India?
-A: Yes. Bold and Brew products are available for delivery across India through the website as well as on Amazon India, Flipkart, and Meesho.
+9. Espresso-style coffee | /recipe/espresso | Implemented
+Primary: espresso-style coffee with instant coffee
+Google variants: instant espresso-style coffee, espresso without a machine, how to make espresso-style coffee at home, concentrated instant coffee
+AI prompts: How can I make an espresso-style base for a latte without a machine?
+Answer and placement: Show how to whisk instant coffee with a small amount of hot water. Describe the result as espresso-style.
 
-Section C — City and region keyword reference list
+10. Cappuccino | /recipe/cappuccino | Implemented
+Primary: how to make cappuccino with instant coffee
+Google variants: instant cappuccino recipe, cappuccino at home, homemade cappuccino without a machine, cappuccino with frothed milk
+AI prompts: How do I make a cappuccino using instant coffee and milk at home?
+Answer and placement: Explain the instant coffee base, steamed milk and foam.
 
-Delhi NCR: instant coffee delivery delhi, buy protein coffee online delhi, matcha premix delhi, arabica coffee delhi ncr
-Mumbai: instant coffee online mumbai, buy matcha premix mumbai, south indian coffee mumbai, protein coffee mumbai delivery
-Bangalore: south indian filter coffee bangalore, best instant coffee bangalore, arabica coffee bangalore, matcha latte bangalore
-Chennai: south indian filter coffee chennai, chicory coffee powder chennai, filter coffee instant buy chennai, bold brew chennai
-Hyderabad: protein coffee buy online hyderabad, instant coffee hyderabad, matcha premix hyderabad, arabica coffee hyderabad
-Pune: buy instant coffee online pune, matcha premix pune delivery, protein coffee pune, arabica coffee jar pune
-Kolkata: instant coffee kolkata, buy pure coffee online kolkata, bold brew kolkata, arabica coffee powder kolkata
-Pan India: instant coffee india, buy instant coffee online india, best coffee brand india, no chicory coffee india, protein coffee brand india
+11. Latte | /recipe/latte | Implemented
+Primary: how to make a latte with instant coffee
+Google variants: instant coffee latte, latte recipe at home, creamy coffee with milk, how to make hot coffee with milk, homemade latte without an espresso machine
+AI prompts: How do I make a creamy hot latte using instant coffee and a spoon?
+Answer and placement: Explain the instant coffee base and warmed milk, with a spoon or frother option.
+
+Priority 3 — Related searches with a specific content or catalog dependency
+
+- General comparison guide — what is instant coffee, coffee powder vs instant coffee, instant coffee vs ground coffee, chicory coffee vs pure coffee, instant coffee vs filter coffee. The About page covers the two Bold & Brew products. A future guide would cover how the different coffee formats are prepared.
+- Additional recipes — iced latte, whipped coffee, beaten coffee, dalgona coffee, mocha and filter coffee-style milk coffee. Use a dedicated recipe or a clearly identified variation when the instructions exist. Cold brew, traditional filter decoction and machine espresso involve their own preparation methods.
+- Verify catalog first — Arabica, robusta, freeze-dried, dark roast, flavored coffee, protein coffee, decaf, 200 g jars, sachets, gift packs and matcha premixes. Map each confirmed item to its own real product URL and use its actual label.
+- Separate intent — the standalone word coffee spans definitions, cafés, equipment and recipes. Coffee shops near me, coffee beans, ground coffee, coffee machines and health claims require a matching service, product or qualified editorial page.
+
+Implementation and measurement
+- Source for active route metadata: src/components/PageSeo.jsx. The title and description reference is in boldandbrew-meta-tags.csv. Route metadata and visible copy use the terms that fit naturally. Product metadata comes from the individual catalog record.
+- After deployment, verify both new URLs in Google Search Console and resubmit the sitemap. Group query and landing-page reports by brand, online shopping, product type and recipe. Track product views, add-to-cart and purchase events from each landing page when analytics is configured.
+- Use the primary and variant phrases as Keyword Planner inputs. Select India, Google Search and the latest 12 complete months. Record the export date and avoid summing close variants. Use regular Search Console exports to update priorities.
+- For AI visibility, run the example prompts with web search enabled in each tool, record date and location, and check whether Bold & Brew is mentioned or cited and which landing page is linked. This measures coverage for a sample of prompts.

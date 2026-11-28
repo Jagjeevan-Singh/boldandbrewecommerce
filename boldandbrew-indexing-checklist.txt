@@ -1,8 +1,34 @@
-Step 1: Submit sitemap.xml to Google Search Console under Sitemaps section
-Step 2: Submit sitemap.xml to Bing Webmaster Tools
-Step 3: Use URL Inspection tool in Google Search Console to request indexing for homepage and all product pages individually
-Step 4: Set up Google Search Console email alerts for coverage errors and manual actions
-Step 5: Submit the website to IndexNow at indexnow.org for faster indexing across Bing and other participating search engines
-Step 6: Create a Google Business Profile at business.google.com using the registered Bold and Brew business address — add all product photos, brand description, website link, and product categories
-Step 7: Create a Justdial business listing for Bold and Brew with consistent NAP details
-Step 8: Verify the website in Bing Webmaster Tools and run the SEO analyser tool on all key pages
+Bold & Brew indexing and measurement checklist
+
+Larrey-style SEO and AI-search review
+Reviewed 28 November 2026. Method: Larrey's public README and published workflow summary, with code, build output and sampled public search evidence. The individual exam files could not be retrieved.
+https://github.com/Prabhsingh0401/larrey-seo-audit
+https://skillsmp.com/creators/prabhsingh0401/larrey-seo-audit/skills-larrey-seo-audit
+
+- Critical, fixed in the local build — Technical and AI readability. Previously index.html returned an empty React root and route metadata was applied only after JavaScript. build/public-html.js now emits unique initial titles, descriptions and canonicals for the 14 sitemap routes and readable HTML for the home, shop and five recipe pages. The full cold and black coffee recipes share data with the React pages. The production build and a local check using Firebase Superstatic passed for all 14 clean URLs, their initial metadata, and the dynamic routes that receive the app shell.
+- Urgent, fixed in source — On-page. The shop, product detail and recipe pages now have a primary heading. Key landing pages put their answer or buying information in the introduction. Banner.jsx uses a regular shop link with a descriptive accessible name.
+- Routine — Content. The two new recipes answer different how-to questions and link to the shop. The three original recipes have initial summaries and render their complete instructions in React. Live product data and product offers still render from Firestore. The Hosting fallback still returns HTTP 200 for unmatched URLs. The React route metadata handles noindex where applicable after rendering.
+- Untested — Keyword and analytics outcomes. The keyword map assigns one primary page per search intent. Search Console and India Keyword Planner are needed to validate ranking, CTR, impressions and search volume. GA4 or equivalent ecommerce reporting is needed to measure add-to-cart and purchase rates by landing page.
+- Partial evidence — Off-page. A Flipkart listing identifies the Bold & Brew 70% coffee and 30% chicory blend. Backlink coverage and whether partner listings link to the store remain untested.
+  https://www.flipkart.com/bold-brew-strong-instant-coffee-powder-70-30-chicory-rich-aroma-taste/p/itm24b06d5fbd7ab
+- Untested — Live indexing, Core Web Vitals and AI citations. The public homepage returned its existing title to the web fetch with no readable body. The public sitemap, crawl status and AI citation baseline could not be verified from the available tools. Use URL Inspection, Core Web Vitals and the prompt set after deployment.
+
+Recheck after deployment
+- On launch day, check the live sitemap, robots file, raw HTML on the home, shop and recipe URLs, and a direct Firestore product URL. Confirm that the HTML canonicals match the URLs Search Console sees.
+- After 28 days, compare branded, shopping and recipe impressions, organic sales funnel events, and citations for the same AI questions. The expected technical result is a readable initial response on key pages.
+
+Published build inputs
+- public/robots.txt and public/sitemap.xml are copied to dist during the Vite build. The matching boldandbrew-* files are reference copies.
+- src/publicPages.js supplies route metadata to build/public-html.js and PageSeo. index.html supplies the shared brand information and base HTML. The Firebase Hosting fallback serves app-shell.html for dynamic routes. ProductLanding supplies live product markup from the catalog.
+- The template JSON files are examples. The site emits the implemented schema from index.html and ProductLanding.
+- Product and recipe links are crawlable in rendered HTML. The static sitemap includes confirmed public paths. Firestore product URLs can be added to the sitemap from a verified catalog export when a reliable catalog source is available.
+- Public routes are open to Googlebot, OAI-SearchBot and Claude-SearchBot. The existing wildcard policy also leaves public pages open to Gemini-related Google controls.
+
+After deployment
+1. Verify that /robots.txt and /sitemap.xml return their respective files on boldandbrew.com, and that a product URL opened directly displays the same product as its store link.
+2. Resubmit sitemap.xml in Google Search Console and Bing Webmaster Tools. Use Google URL Inspection to check the rendered homepage, /products, a live product page and a recipe page.
+3. Run Google's Rich Results Test against a live product URL. Check that product name, image, INR price and stock match what customers see.
+4. Record impressions, clicks and search terms in Search Console. If analytics with ecommerce events is configured, track product views, add-to-cart events, purchases and referral traffic from AI tools.
+5. Use Search Console query data and Keyword Planner to refine the keyword targets using actual impressions and volume. A separate Google Merchant Center catalog feed can use verified product data and real destination URLs.
+
+The detailed product catalog still loads through React and Firestore. The initial storefront HTML covers the brand, shop introduction and recipe content described above.

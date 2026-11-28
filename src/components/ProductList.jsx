@@ -1,10 +1,11 @@
 
 import { FaCartPlus, FaHeart } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import './ProductList.css';
 import './ProductList.center.css';
 import ProductRating from './ProductRating';
+import { publicPages } from '../publicPages';
 
 // Vite: import all images in assets at build time
 // Updated to new Vite API
@@ -42,7 +43,7 @@ function ProductList({ products, onAdd, onWishlist }) {
 
   return (
     <section className="products-section" data-aos="fade-up">
-  <h2 className="india-coffee-title" style={{
+  <h1 className="india-coffee-title" style={{
     fontSize: isMobile ? '1.75rem' : '3.2rem',
     lineHeight: '1.1',
     fontWeight: '400',
@@ -60,7 +61,8 @@ function ProductList({ products, onAdd, onWishlist }) {
     border: 'none',
     whiteSpace: 'normal',
     wordWrap: 'break-word'
-  }}>India's #1 Instant Coffee</h2>
+  }}>Shop Premium Instant Coffee</h1>
+      <p style={{ textAlign: 'center', margin: '0 16px 16px' }}>{publicPages['/'][1]}</p>
       <div className="product-grid" style={{
         display: 'grid',
         gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
@@ -123,7 +125,6 @@ function ProductList({ products, onAdd, onWishlist }) {
               />
               <h3
                 className="product-title"
-                onClick={() => handleProductClick(product)}
                 style={{ 
                   cursor: 'pointer', 
                   opacity: outOfStock ? 0.7 : 1,
@@ -140,7 +141,9 @@ function ProductList({ products, onAdd, onWishlist }) {
                   textOverflow: 'ellipsis'
                 }}
               >
-                {product.name}
+                <Link to={`/product/${encodeURIComponent(product.id)}`} state={{ product, fromProductsPage: true }} style={{ color: 'inherit', textDecoration: 'none' }}>
+                  {product.name}
+                </Link>
               </h3>
               <ProductRating productId={product.id} />
               <div className="product-prices" style={{
